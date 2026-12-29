@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ashley Zhu — River of Experience</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#edf9fa;background:#041520;font:16px/1.55 system-ui,sans-serif}a{color:inherit;text-underline-offset:5px}button{color:inherit;background:none;font:inherit;cursor:pointer;border:0}canvas,.stage{position:fixed;inset:0;width:100%;height:100%}canvas{pointer-events:none}.stage{pointer-events:none}.stage a,.stage button,.stage nav,.active{pointer-events:auto}
+header,footer{position:absolute;display:flex;align-items:center;justify-content:space-between;left:6%;right:6%;z-index:3}header{top:5%;font-size:14px}header a{text-decoration:none}header b{font:italic 26px Georgia;color:#8af8e3;margin-right:12px}button#play{border:1px solid #99e8e555;border-radius:30px;padding:9px 18px;color:#acfff0;background:#051f2a99}
+article{position:absolute;left:8%;width:39%;top:49%;transform:translateY(-50%);opacity:0;pointer-events:none}
+small,nav button,.num{font:11px/1.5 ui-monospace,monospace;letter-spacing:.15em;color:#82e7d7;text-transform:uppercase}h1,h2{font:normal clamp(50px,6.4vw,108px)/.99 Georgia,serif;letter-spacing:-.055em;margin:24px 0}em{color:#91ebdd}p{color:#b6ced5;max-width:38ch;margin:12px 0;font-size:clamp(15px,1.22vw,20px)}p a,strong{color:#f2ffff;font-weight:500}article a:hover,header a:hover{color:#93ffe5}
+footer{bottom:5%;gap:4vw}nav{display:flex;flex:1;gap:8px}nav button{text-align:left;padding:14px 0 0;flex:1;border-top:1px solid #72929e70;position:relative;color:#86a4ae}nav button:before{content:"";position:absolute;top:-1px;left:0;width:var(--fill);height:2px;background:#89f3dd;box-shadow:0 0 9px #66dfce}nav button[aria-current],nav button:hover{color:#eeffff}.num{min-width:82px}main{height:600vh}::selection{background:#177c80}
+@media(max-width:760px){article{width:87%;left:6%;top:17%;transform:none}h1,h2{font-size:clamp(38px,10vw,58px);margin:12px 0}h1 br,h2 br{display:none}p{font-size:14px;line-height:1.45;margin:6px 0}header{top:3%}header b{display:none}footer{bottom:3%}.num{display:none}nav{gap:5px}nav button{font-size:9px;letter-spacing:0;text-align:center;padding-top:9px}small{font-size:10px}}
+@media(max-height:550px){header{top:2%}footer{bottom:2%}article{top:49%;transform:translateY(-50%);width:47%}h1,h2{font-size:32px;margin:8px 0}p{font-size:12px}small{font-size:9px}}
+</style>
+<main><canvas aria-hidden="true"></canvas><div class="stage">
+<header><a href="/"><b>AZ</b>Ashley Zhu &nbsp; ↗</a><button id="play">▶ &nbsp; Play journey</button></header>
+<article><small>01 &nbsp; / &nbsp; Yiqi (Ashley) Zhu</small><h1>River of<br> <em>Experience</em></h1><p>From computer science in Sydney to evolutionary biology at Cornell and research on AI agents.</p><p>Scroll to follow the current ↓</p></article>
+<article><small>02 &nbsp; / &nbsp; 2024 – 2025</small><h2>First<br> <em>currents</em></h2><p><strong>University of Sydney</strong><br>Computer Science · 2024 – 2028</p><p>Study NSW · Volunteer · May – Jun 2024<br>Outlier · Writing Consultant · Jul – Oct 2024</p></article>
+<article><small>03 &nbsp; / &nbsp; Engineering</small><h2>Testing<br> <em>systems</em></h2><p><strong>Askey</strong> · Test Engineering Intern<br>Dec 2024 – Jan 2025</p><p><strong>Bybit</strong> · Test Engineer · Sep 2025 – Jan 2026<br>Test Development Engineer · Jun – Oct 2026</p></article>
+<article><small>04 &nbsp; / &nbsp; Jan – Oct 2026</small><h2>Cornell<br> <em>University</em></h2><p><strong>Applied Phylogenetics Lab</strong></p><p>I modeled evolutionary constraint using genomic variation data and built an AI tool to plan and tune experiments.</p><p>Electrical and Computer Engineering exchange<br>Jan – Jun 2026</p></article>
+<article><small>05 &nbsp; / &nbsp; Sep 2026 – Present</small><h2>Connected<br> <em>minds</em></h2><p><strong>University of Sydney</strong> · Research with <a href="https://lzhou1110.github.io/">Liyi Zhou</a> since Sep 2026</p><p><strong>Xiaohongshu</strong> · Agent Development Engineer<br>Nov 2026 – Present</p><p>Engineering Vacation Research Internship<br>University of Sydney · Dec 2026 – Present</p></article>
+<article><small>06 &nbsp; / &nbsp; Publications</small><h2>Open<br> <em>waters</em></h2><p>To be updated.</p><p><a href="/">Academic profile</a>　<a href="https://github.com/AshleyZ720">GitHub</a>　<a href="https://www.linkedin.com/in/ashley-zhu-2b96a22b4/">LinkedIn</a></p></article>
+<footer><nav aria-label="Scenes"><button data-i="0">Source</button><button data-i="1">River</button><button data-i="2">Circuit</button><button data-i="3">DNA</button><button data-i="4">Network</button><button data-i="5">Ocean</button></nav><span class="num"></span></footer></div></main>
+<script>
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),cards=[...document.querySelectorAll('article')],tabs=[...document.querySelectorAll('nav button')],play=document.querySelector('#play'),num=document.querySelector('.num'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const {sin,cos,PI}=Math,cl=x=>Math.max(0,Math.min(1,x)),mix=(a,b,f)=>a+(b-a)*f,smooth=x=>cl(x)**2*(3-2*cl(x));
+let w,h,cx,cy,W,H,playing=false,last=0,t=0,goal=null,px=0,py=0,seed=431;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+function size(){w=innerWidth;h=innerHeight;const mobile=w<=760&&h>550,d=Math.min(2,devicePixelRatio);canvas.width=w*d;canvas.height=h*d;c.setTransform(d,0,0,d,0,0);cx=w*(mobile?.5:.716);cy=h*(mobile?.695:.49);W=Math.min(w*(mobile?.87:.48),h*.91);H=h*(mobile?.395:.76)}
+size();onresize=size;
+const max=()=>document.documentElement.scrollHeight-innerHeight;
+function stop(){playing=false;goal=null;play.innerHTML='▶ &nbsp; Play journey'}
+for(const e of ['wheel','touchstart','keydown','pointerdown'])addEventListener(e,a=>{if(!a.target.closest('button'))stop()},{passive:true});
+tabs.forEach((b,i)=>b.onclick=()=>{stop();goal=i;if(reduced){scrollTo(0,max()*i/5);goal=null}});
+play.onclick=()=>{if(playing)return stop();goal=null;if(scrollY>=max()-2)scrollTo(0,0);playing=true;play.innerHTML='Ⅱ &nbsp; Pause'};
+onpointermove=e=>{px=e.clientX/w-.5;py=e.clientY/h-.5};
+const stars=Array.from({length:260},()=>[rand(),rand(),rand()]),particles=Array.from({length:540},()=>[rand(),rand(),rand(),rand()]);
+function dot(x,y,r,col,a){c.globalAlpha=cl(a);c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function line(a,b,col,alpha,width){c.strokeStyle=col;c.globalAlpha=cl(alpha);c.lineWidth=width;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()}
+const mint='#75ffe0',blue='#58bdff',white='#e1ffff',gold='#ffcd8b';
+
+let prev=-1;
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(!reduced||playing)t+=dt;
+ let p=5*scrollY/max();
+ if(playing){p+=dt*(.15+.14*sin(p*PI)**2);if(p>=5){p=5;stop()}scrollTo(0,p*max()/5)}
+ else if(goal!==null){let delta=goal-p;p+=Math.sign(delta)*Math.min(Math.abs(delta),dt*Math.min(1.25,.16+Math.abs(delta)*4));if(Math.abs(delta)<.005){p=goal;goal=null}scrollTo(0,p*max()/5)}
+ p=5*scrollY/max();
+ if(p!==prev){prev=p;let k=Math.round(p);cards.forEach((a,i)=>{a.style.opacity=smooth(1-Math.abs(i-p)*1.45);a.inert=i!==k;a.style.pointerEvents=i===k?"auto":"none";a.classList.toggle('active',k===i);tabs[i].style.setProperty('--fill',100*cl(p-i+.5)+'%');if(i===k)tabs[i].setAttribute('aria-current','step');else tabs[i].removeAttribute('aria-current')});num.textContent='0'+(k+1)+' / 06'}
+ const dna=smooth(p-2),net=smooth(p-3),sea=smooth(p-4),circuit=smooth(p-1)*(1-dna),helix=dna*(1-net);
+ c.globalAlpha=1;c.fillStyle='#041520';c.fillRect(0,0,w,h);
+ const bg=c.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.85);bg.addColorStop(0,'rgba(21,78,103,.55)');bg.addColorStop(1,'#041520');c.fillStyle=bg;c.fillRect(0,0,w,h);
+ for(let [x,y,z] of stars)dot(x*w,(y*h+t*3*z)%h,.3+z*.8,white,.1+z*.28);
+ c.save();c.translate(cx+(reduced?0:px*12),cy+(reduced?0:py*9));c.globalCompositeOperation='lighter';
+ function strand(u,b,r){
+ const phase=u*PI*4.45-t*.78,side=b?1:-1,depth=side*cos(phase),y=(u-.5)*H;
+ let x=W*(.178*sin(7*u+t*.27)+.074*sin(13*u-t*.36)+r*(.12+.088*cos(10*u+t*.53))+.028*sin(r*8+u*11+t*.5));
+ x=mix(x,W*(r*.26+.11*cl((u-.18)*8)-.22*cl((u-.45)*8)+.15*cl((u-.76)*8)),circuit*.94);
+ const radius=.178+.017*r;
+ return [mix(x,W*(side*radius*sin(phase)+.21*(u-.5)),dna),mix(y,y+H*(depth*.031+.013*r),dna),depth]
+ }
+ const nodes=Array.from({length:7},(_,i)=>Array.from({length:[3,5,7,8,7,5,3][i]},(_,j)=>{
+ const n=[3,5,7,8,7,5,3][i],u=i/6,r=(j-(n-1)/2)/7,base=strand(.04+.92*u,j%2,r);
+ return [mix(base[0],W*(r*.82+.024*sin(t*.6+i+j*3)),net),mix(base[1],H*((u-.5)*.89+.021*cos(t*.7+j+i*4)),net)]
+ }));
+ if(net>0)for(let i=1;i<7;i++)nodes[i].forEach((a,j)=>{nodes[i-1].forEach((b,k)=>{
+ if((j+k+i)%4===0)return;
+ const f=(t*.45+j*.36+k*.71+i*.2)%1,alpha=net*(1-sea);
+ line(a,b,(k+j)%2?mint:blue,alpha*(.12+.22*f),.8);
+ if((j+k)%3===0)dot(mix(b[0],a[0],f),mix(b[1],a[1],f),1.6,white,alpha*sin(PI*f))
+ })});
+ if(helix>0)for(let i=0;i<42;i++){
+ let u=(i+.5)/42,a=strand(u,0,0),b=strand(u,1,0),mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+ line(a,mid,mint,helix*.58,2);line(mid,b,i%3?blue:gold,helix*.71,2);dot(...mid,1.6,white,helix*.87)
+ }
+ for(let b=0;b<2;b++)for(let j=0;j<32;j++){
+ const r=(j/31-.5)*2,col=b?blue:mint;
+ c.beginPath();for(let i=0;i<=112;i++){let a=strand(i/112,b,r);c.lineTo(a[0],a[1])}
+ c.strokeStyle=col;c.lineWidth=j%7? .72:2;c.globalAlpha=(1-net)*(.13+.13*sin(j*67+t*.5)**2);c.stroke()
+ }
+ for(let [u0,v,z,q] of particles){
+ const b=v>.5?1:0,r=2*z-1,u=(u0+t*(.047+.047*q)*(1-.85*dna))%1,a=strand(u,b,r);
+ const layer=Math.round(u*6),row=nodes[layer],node=row[Math.floor(z*row.length)];
+ const f=smooth((net-.16*q)/.84),g=smooth((sea-.14*z)/.86);
+ let x=mix(a[0],node[0]+(q-.5)*10,f),y=mix(a[1],node[1]+(v-.5)*10,f);
+ x=mix(x,(u0-.5)*W*1.5,g);y=mix(y,H*((v-.5)*.48+.06*sin(u0*9+t+v*4)+.03*cos(u0*15-t*.8)+.13),g);
+ const intensity=(.36+.62*q)*(1-.77*f+.75*g)*mix(1,.62+.36*a[2],helix);
+ dot(x,y,.45+1.45*q,b?blue:mint,intensity);if(q>.84)dot(x,y,4.8,white,intensity*.075)
+ }
+ if(net>0)nodes.flat().forEach(([x,y],i)=>{let f=net*(1-sea),r=3+sin(i+t*2);dot(x,y,r*3.8,blue,.075*f);dot(x,y,r*1.8,mint,.28*f);dot(x,y,r,white,.91*f)});
+ if(sea>0)for(let j=0;j<46;j++){c.beginPath();for(let i=0;i<=120;i++){let u=i/120;c.lineTo((u-.5)*W*1.5,H*((j/46-.5)*.48+.06*sin(u*9+t+j/46*4)+.03*cos(u*15-t*.8)+.13))}c.globalAlpha=sea*.23;c.strokeStyle=j%3?blue:mint;c.lineWidth=.8;c.stroke()}
+ c.restore();requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script></html>
