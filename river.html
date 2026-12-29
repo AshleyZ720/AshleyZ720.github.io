@@ -28,22 +28,22 @@ const max=()=>document.documentElement.scrollHeight-innerHeight;
 function stop(){playing=false;goal=null;play.innerHTML='▶ &nbsp; Play journey'}
 for(const e of ['wheel','touchstart','keydown','pointerdown'])addEventListener(e,a=>{if(!a.target.closest('button'))stop()},{passive:true});
 tabs.forEach((b,i)=>b.onclick=()=>{stop();goal=i;if(reduced){scrollTo(0,max()*i/5);goal=null}});
-play.onclick=()=>{if(playing)return stop();goal=null;if(scrollY>=max()-2)scrollTo(0,0);playing=true;play.innerHTML='Ⅱ &nbsp; Pause'};
+play.onclick=()=>{if(playing)return stop();goal=null;if(scrollY>=max()-2)scrollTo(0,0);autoPosition=5*scrollY/max();playing=true;play.innerHTML='Ⅱ &nbsp; Pause'};
 onpointermove=e=>{px=e.clientX/w-.5;py=e.clientY/h-.5};
 const stars=Array.from({length:260},()=>[rand(),rand(),rand()]),particles=Array.from({length:540},()=>[rand(),rand(),rand(),rand()]);
 function dot(x,y,r,col,a){c.globalAlpha=cl(a);c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
 function line(a,b,col,alpha,width){c.strokeStyle=col;c.globalAlpha=cl(alpha);c.lineWidth=width;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()}
 const mint='#75ffe0',blue='#58bdff',white='#e1ffff',gold='#ffcd8b';
 
-let prev=-1;
+let prev=-1,autoPosition=0;
 function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
  if(!reduced||playing)t+=dt;
- let p=5*scrollY/max();
- if(playing){p+=dt*(.15+.14*sin(p*PI)**2);if(p>=5){p=5;stop()}scrollTo(0,p*max()/5)}
- else if(goal!==null){let delta=goal-p;p+=Math.sign(delta)*Math.min(Math.abs(delta),dt*Math.min(1.25,.16+Math.abs(delta)*4));if(Math.abs(delta)<.005){p=goal;goal=null}scrollTo(0,p*max()/5)}
- p=5*scrollY/max();
- if(p!==prev){prev=p;let k=Math.round(p);cards.forEach((a,i)=>{a.style.opacity=smooth(1-Math.abs(i-p)*1.45);a.inert=i!==k;a.style.pointerEvents=i===k?"auto":"none";a.classList.toggle('active',k===i);tabs[i].style.setProperty('--fill',100*cl(p-i+.5)+'%');if(i===k)tabs[i].setAttribute('aria-current','step');else tabs[i].removeAttribute('aria-current')});num.textContent='0'+(k+1)+' / 06'}
+ let p=5*cl(scrollY/max());
+ if(playing){p=autoPosition+=dt*(.15+.14*sin(p*PI)**2);if(p>=5){p=5;stop()}scrollTo(0,p*max()/5)}
+ else if(goal!==null){let delta=goal-p;p+=Math.sign(delta)*Math.min(Math.abs(delta),Math.max(2/max()*5,dt*Math.min(1.25,.16+Math.abs(delta)*4)));if(Math.abs(delta)<.012){p=goal;goal=null}scrollTo(0,p*max()/5)}
+ p=5*cl(scrollY/max());
+ if(p!==prev){prev=p;let k=Math.round(p);cards.forEach((a,i)=>{a.style.opacity=smooth(1-Math.abs(i-p)*2);a.inert=i!==k;a.style.pointerEvents=i===k?"auto":"none";a.classList.toggle('active',k===i);tabs[i].style.setProperty('--fill',100*cl(p-i+.5)+'%');if(i===k)tabs[i].setAttribute('aria-current','step');else tabs[i].removeAttribute('aria-current')});num.textContent='0'+(k+1)+' / 06'}
  const dna=smooth(p-2),net=smooth(p-3),sea=smooth(p-4),circuit=smooth(p-1)*(1-dna),helix=dna*(1-net);
  c.globalAlpha=1;c.fillStyle='#041520';c.fillRect(0,0,w,h);
  const bg=c.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.85);bg.addColorStop(0,'rgba(21,78,103,.55)');bg.addColorStop(1,'#041520');c.fillStyle=bg;c.fillRect(0,0,w,h);
